@@ -1,7 +1,7 @@
 # StangaNetLib.Notifications
 
 [![.NET CI](https://github.com/StangaNet/StangaNetLib.Notifications/actions/workflows/main.yml/badge.svg)](https://github.com/StangaNet/StangaNetLib.Notifications/actions/workflows/main.yml)
-![NuGet](https://img.shields.io/badge/nuget-1.1.1-blue)
+![NuGet](https://img.shields.io/badge/nuget-2.0.0-blue)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)
 
 Multi-channel notification dispatch (email, in-app, push) with template rendering, retry, and delivery tracking. Uses `Result` / `Guard` from [`StangaNetLib.Core`](https://github.com/StangaNet/StangaNetLib.Core); optional send resilience via [`StangaNetLib.Resilience`](https://github.com/StangaNet/StangaNetLib.Resilience).
@@ -21,7 +21,7 @@ The package is hosted on **GitHub Packages** (pulls Core/Resilience from the sam
 
 ```xml
 <!-- .csproj -->
-<PackageReference Include="StangaNetLib.Notifications" Version="1.1.1" />
+<PackageReference Include="StangaNetLib.Notifications" Version="2.0.0" />
 ```
 
 ## Supported frameworks
