@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [2.1.0] - 2026-12-22
+
+### Added
+- SMTP e-mail channel: `AddStangaNetLibNotificationsSmtp()` / `AddStangaNetLibNotificationsSmtp(IConfiguration)` register an `INotificationChannelProvider` for `NotificationChannel.Email` built on MailKit. `SmtpSettings` (section `Notifications:Smtp`) is validated at startup.
+- `SmtpSecurity`: `StartTls` (default, fails if the server does not offer STARTTLS), `SslOnConnect`, `None` (local test servers only).
+- Errors `Notifications.Smtp.SendFailed` and `Notifications.Smtp.InvalidRecipient`; logs include only the recipient's domain. Messages carry an `X-Notification-Id` header.
+- Dependencies: `MailKit` 5.2.0 (MIT) and `Microsoft.Extensions.Logging.Abstractions` 10.0.16.
+
 ## [2.0.0] - 2026-12-18
 
 ### Removed
@@ -48,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Depends on `StangaNetLib.Core` 1.0.0 and `StangaNetLib.Resilience` 1.0.0; Microsoft.Extensions.* pinned to 8.x.
 - CI via shared StangaNet reusable workflow (push / PR / manual; publish outside PRs).
 
-[Unreleased]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v1.1.1...v2.0.0
 [1.1.1]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v1.1.0...v1.1.1
 [1.0.1]: https://github.com/StangaNet/StangaNetLib.Notifications/compare/v1.0.0...v1.0.1
