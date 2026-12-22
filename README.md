@@ -47,16 +47,50 @@ The 2.x line is an experimental environment: Semantic Versioning is respected, b
 |---|---|---|
 | `StangaNetLib.Notifications.Abstractions` | `INotificationSender`, `INotificationChannelProvider`, `INotificationTemplateEngine`, `INotificationRepository` | Contracts |
 | `StangaNetLib.Notifications.Models` | `NotificationRequest`, `NotificationRecord`, `NotificationTemplate`, … | Domain models |
-| `StangaNetLib.Notifications.Settings` | `NotificationsSettings` | Options |
-| `StangaNetLib.Notifications.Extensions` | `AddStangaNetLibNotifications` | DI |
+| `StangaNetLib.Notifications.Settings` | `NotificationsSettings`, `SmtpSettings`, `SmtpSecurity` | Options |
+| `StangaNetLib.Notifications.Extensions` | `AddStangaNetLibNotifications`, `AddStangaNetLibNotificationsSmtp` | DI |
 
 ## Quick Start
 
 ```csharp
 builder.Services.AddStangaNetLibNotifications(builder.Configuration);
-builder.Services.AddTransient<INotificationChannelProvider, SmtpEmailProvider>();
+builder.Services.AddStangaNetLibNotificationsSmtp(builder.Configuration); // built-in e-mail channel
+// Or your own channel: builder.Services.AddTransient<INotificationChannelProvider, MyPushProvider>();
 // Optional: builder.Services.AddStangaNetLibResilience(...) for pipeline "Notifications"
 ```
+
+## SMTP e-mail channel
+
+`AddStangaNetLibNotificationsSmtp` registers an `INotificationChannelProvider` for `NotificationChannel.Email` that sends through SMTP with [MailKit](https://github.com/jstedfast/MailKit) (MIT). Settings are validated at startup.
+
+```json
+{
+  "Notifications": {
+    "Smtp": {
+      "Host": "smtp.example.org",
+      "Port": 587,
+      "Security": "StartTls",
+      "User": "mailer@example.org",
+      "Password": "<from a secret store>",
+      "From": "noreply@example.org",
+      "FromName": "Example",
+      "TimeoutSeconds": 30,
+      "HtmlBody": false
+    }
+  }
+}
+```
+
+| `Security` | Behavior |
+|---|---|
+| `StartTls` (default) | Upgrades the connection with STARTTLS and **fails** if the server does not offer it; never falls back to plain text |
+| `SslOnConnect` | Implicit TLS from the first byte (port 465) |
+| `None` | No encryption; only for local test servers such as Mailpit or smtp4dev |
+
+- One SMTP connection per notification; retries and backoff come from `NotificationsSettings` and the optional resilience pipeline.
+- Failures return `Notifications.Smtp.SendFailed` (or `Notifications.Smtp.InvalidRecipient` for a malformed address) and log only the recipient's domain.
+- Each message carries an `X-Notification-Id` header with the notification id.
+- Register only one `Email` provider: the dispatcher maps one provider per channel.
 
 ## License
 

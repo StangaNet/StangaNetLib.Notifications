@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using StangaNetLib.Core.Guards;
 using StangaNetLib.Notifications.Abstractions;
 using StangaNetLib.Notifications.Implementations;
 using StangaNetLib.Notifications.Settings;
@@ -68,6 +69,44 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<NotificationsSettings>(_ => { });
         return RegisterCore(services);
+    }
+
+    /// <summary>
+    /// Registers the SMTP e-mail channel (<see cref="Models.NotificationChannel.Email"/>) with settings bound from the
+    /// <see cref="SmtpSettings.SectionName"/> section and validated at startup.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">The application configuration.</param>
+    /// <returns>The same <see cref="IServiceCollection"/> for chaining.</returns>
+    public static IServiceCollection AddStangaNetLibNotificationsSmtp(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        Guard.Against.Null(configuration, nameof(configuration));
+        services.AddOptions<SmtpSettings>().Bind(configuration.GetSection(SmtpSettings.SectionName));
+        return services.AddStangaNetLibNotificationsSmtp();
+    }
+
+    /// <summary>
+    /// Registers the SMTP e-mail channel (<see cref="Models.NotificationChannel.Email"/>) with settings validated at startup.
+    /// Do not register another <see cref="Models.NotificationChannel.Email"/> provider alongside it.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configure">Optional settings override.</param>
+    /// <returns>The same <see cref="IServiceCollection"/> for chaining.</returns>
+    public static IServiceCollection AddStangaNetLibNotificationsSmtp(
+        this IServiceCollection services,
+        Action<SmtpSettings>? configure = null)
+    {
+        Guard.Against.Null(services, nameof(services));
+
+        var options = services.AddOptions<SmtpSettings>().ValidateOnStart();
+        if (configure is not null)
+            options.Configure(configure);
+
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SmtpSettings>, SmtpSettingsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<INotificationChannelProvider, SmtpEmailChannelProvider>());
+        return services;
     }
 
     private static IServiceCollection RegisterCore(IServiceCollection services)
